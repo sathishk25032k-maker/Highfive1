@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Highfive">
+<meta name="theme-color" content="#1a2e1a">
+<link id="pwa-manifest" rel="manifest">
+<title>Highfive Tourism</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --ink: #1a1a14;
+  --ink2: #5a5a4a;
+  --ink3: #9a9a8a;
+  --forest: #2d5a27;
+  --forest2: #4a7c42;
+  --gold: #c8963e;
+  --gold2: #e8b86d;
+  --rose: #c0444a;
+  --sky: #3a6e8f;
+  --border: #e0dcd4;
+  --shadow: 0 2px 16px rgba(26,46,26,0.10);
+  --shadow2: 0 8px 40px rgba(26,46,26,0.16);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink);}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;background:var(--forest);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s ease;}
+#splash.hide{opacity:0;pointer-events:none;}
+.splash-logo{font-family:'Playfair Display',serif;font-size:2.4rem;color:#fff;letter-spacing:-.5px;}
+.splash-sub{color:rgba(255,255,255,.6);font-size:.85rem;margin-top:6px;letter-spacing:2px;text-transform:uppercase;}
+.splash-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:32px;animation:pulse 1.2s ease infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.5);opacity:.5;}}
+
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+.topbar{background:var(--forest);color:#fff;padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative;}
+.topbar-title{font-family:'Playfair Display',serif;font-size:1.25rem;letter-spacing:-.3px;}
+.topbar-sub{font-size:.7rem;opacity:.6;letter-spacing:1.5px;text-transform:uppercase;margin-top:1px;}
+.topbar-actions{display:flex;gap:8px;}
+.icon-btn{background:rgba(255,255,255,.12);border:none;color:#fff;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;transition:background .2s;}
+.icon-btn:active{background:rgba(255,255,255,.22);}
+
+/* ── TABS ── */
+.tabs{display:flex;background:var(--forest);padding:0 12px 12px;gap:4px;flex-shrink:0;}
+.tab{flex:1;padding:8px 4px;border:none;border-radius:10px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.tab .t-icon{font-size:1.1rem;}
+.tab.active{background:var(--gold);color:var(--forest);font-weight:600;}
+.tab:active{transform:scale(.96);}
+
+/* ── PAGES ── */
+.page{display:none;flex:1;overflow-y:auto;padding:16px;padding-bottom:24px;}
+.page.active{display:block;}
+
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.stat-card{background:var(--surface);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:var(--forest);opacity:.06;}
+.stat-val{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--forest);}
+.stat-lbl{font-size:.7rem;color:var(--ink3);margin-top:2px;text-transform:uppercase;letter-spacing:.8px;}
+.stat-card.gold .stat-val{color:var(--gold);}
+.stat-card.rose .stat-val{color:var(--rose);}
+.stat-card.sky .stat-val{color:var(--sky);}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sec-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--ink);}
+.chip{background:var(--forest);color:#fff;font-size:.65rem;padding:3px 10px;border-radius:20px;font-weight:600;letter-spacing:.5px;}
+
+/* ── BOOKING CARD ── */
+.bk-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden;transition:transform .15s;}
+.bk-card:active{transform:scale(.99);}
+.bk-card-top{padding:14px 14px 10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.bk-name{font-weight:600;font-size:.95rem;color:var(--ink);}
+.bk-dest{font-size:.78rem;color:var(--ink2);margin-top:2px;display:flex;align-items:center;gap:4px;}
+.bk-meta{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px;}
+.bk-tag{font-size:.68rem;padding:3px 8px;border-radius:20px;background:var(--surface2);color:var(--ink2);font-weight:500;}
+.bk-tag.green{background:#e8f5e2;color:var(--forest);}
+.bk-tag.amber{background:#fef3e2;color:#b06000;}
+.bk-tag.rose{background:#fde8e8;color:var(--rose);}
+.bk-tag.sky{background:#e2eef5;color:var(--sky);}
+.bk-actions{display:flex;border-top:1px solid var(--border);}
+.bk-action{flex:1;padding:10px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;cursor:pointer;color:var(--forest);display:flex;align-items:center;justify-content:center;gap:5px;transition:background .15s;}
+.bk-action:not(:last-child){border-right:1px solid var(--border);}
+.bk-action:active{background:var(--surface2);}
+.bk-action.danger{color:var(--rose);}
+.bk-bal-badge{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--rose);white-space:nowrap;}
+.bk-bal-badge.paid{color:var(--forest);}
+
+/* ── SEARCH BAR ── */
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-wrap input{width:100%;padding:12px 16px 12px 40px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.85rem;background:var(--surface);color:var(--ink);outline:none;transition:border .2s;}
+.search-wrap input:focus{border-color:var(--forest);}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:1rem;}
+.filter-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
+.filter-row::-webkit-scrollbar{display:none;}
+.filter-chip{flex-shrink:0;padding:6px 14px;border-radius:20px;border:2px solid var(--border);background:var(--surface);font-size:.72rem;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.filter-chip.active{border-color:var(--forest);background:var(--forest);color:#fff;}
+
+/* ── CUSTOMER CARD ── */
+.cu-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:10px;padding:14px;display:flex;align-items:center;gap:12px;}
+.cu-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--forest2),var(--forest));display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Playfair Display',serif;font-size:1.1rem;flex-shrink:0;}
+.cu-name{font-weight:600;font-size:.9rem;}
+.cu-phone{font-size:.75rem;color:var(--ink3);margin-top:2px;}
+.cu-bks{font-size:.7rem;color:var(--forest);font-weight:600;margin-top:4px;}
+.cu-card-actions{margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:24px;right:20px;width:54px;height:54px;border-radius:50%;background:var(--gold);color:var(--forest);border:none;font-size:1.5rem;box-shadow:0 4px 20px rgba(200,150,62,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s;z-index:100;}
+.fab:active{transform:scale(.93);}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-end;}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-height:92vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.16,1,.3,1);}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:12px auto 0;}
+.modal-hdr{padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1;padding-top:16px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.15rem;}
+.modal-close{width:32px;height:32px;border-radius:50%;border:none;background:var(--surface2);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink2);}
+.modal-body{padding:16px 20px 32px;}
+
+/* ── FORM ── */
+.form-section{background:var(--surface2);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px;}
+.form-section-title{font-size:.7rem;font-weight:700;color:var(--forest);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.fg{margin-bottom:10px;}
+.fg:last-child{margin-bottom:0;}
+.fg label{display:block;font-size:.72rem;font-weight:600;color:var(--ink2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink);background:var(--surface);outline:none;transition:border .2s;-webkit-appearance:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--forest);}
+.fg textarea{resize:vertical;min-height:72px;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fg-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+/* ── DYNAMIC ROWS ── */
+.dyn-row{display:flex;gap:6px;align-items:flex-end;margin-bottom:8px;}
+.dyn-row .fg{flex:1;margin-bottom:0;}
+.dyn-del{width:32px;height:38px;border-radius:8px;border:none;background:#fde8e8;color:var(--rose);font-size:1rem;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.add-row-btn{width:100%;padding:9px;border:2px dashed var(--border);border-radius:var(--radius-sm);background:none;font-family:'DM Sans',sans-serif;font-size:.78rem;color:var(--forest);font-weight:600;cursor:pointer;transition:border .2s,background .2s;}
+.add-row-btn:active{background:var(--surface2);}
+
+/* ── TOTALS STRIP ── */
+.totals-strip{background:var(--forest);border-radius:var(--radius-sm);padding:14px;color:#fff;margin-bottom:12px;}
+.tot-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;}
+.tot-row .lbl{font-size:.75rem;opacity:.75;}
+.tot-row .val{font-size:.9rem;font-weight:600;}
+.tot-row.big .lbl{font-size:.8rem;opacity:1;font-weight:600;}
+.tot-row.big .val{font-family:'Playfair Display',serif;font-size:1.25rem;}
+.tot-row.bal .val{color:var(--gold2);}
+.tot-divider{border:none;border-top:1px solid rgba(255,255,255,.2);margin:6px 0;}
+
+/* ── SAVE BTN ── */
+.save-btn{width:100%;padding:15px;border-radius:var(--radius-sm);border:none;background:var(--forest);color:#fff;font-family:'Playfair Display',serif;font-size:1rem;cursor:pointer;letter-spacing:.5px;transition:background .2s;}
+.save-btn:active{background:var(--forest2);}
+
+/* ── INVOICE ── */
+#invoice-view{display:none;position:fixed;inset:0;z-index:600;background:var(--bg);overflow-y:auto;}
+.inv-hdr-bar{background:var(--forest);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;}
+.inv-back{background:rgba(255,255,255,.15);border:none;color:#fff;width:36px;height:36px;border-radius:10px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.inv-hdr-title{font-family:'Playfair Display',serif;font-size:1.1rem;flex:1;}
+.inv-print-btn{background:var(--gold);color:var(--forest);border:none;padding:8px 16px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;}
+.inv-paper{margin:16px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow2);padding:24px;max-width:480px;margin-left:auto;margin-right:auto;}
+.inv-brand{text-align:center;margin-bottom:20px;padding-bottom:20px;border-bottom:2px solid var(--border);}
+.inv-brand-name{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--forest);}
+.inv-brand-tag{font-size:.72rem;color:var(--ink3);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.inv-no-badge{display:inline-block;background:var(--forest);color:#fff;padding:4px 14px;border-radius:20px;font-size:.72rem;font-weight:700;margin-top:10px;letter-spacing:.5px;}
+.inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.inv-party h4{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin-bottom:6px;}
+.inv-party p{font-size:.9rem;font-weight:600;margin-bottom:2px;}
+.inv-party .sub{font-size:.75rem;color:var(--ink2);}
+.inv-totals-box{background:var(--surface2);border-radius:var(--radius-sm);padding:16px;}
+.inv-tot-row{display:flex;justify-content:space-between;padding:4px 0;font-size:.85rem;}
+.inv-tot-row.inv-big{border-top:2px solid var(--border);margin-top:6px;padding-top:10px;}
+.inv-tot-row.inv-big .inv-lbl{font-weight:700;font-size:.9rem;}
+.inv-tot-row.inv-big .inv-val{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--forest);}
+.inv-tot-row .inv-lbl{color:var(--ink2);}
+.inv-tot-row .inv-val{font-weight:600;}
+.inv-bal-val{color:var(--rose)!important;}
+.inv-paid-val{color:var(--forest)!important;}
+.inv-footer{text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:.72rem;color:var(--ink3);}
+.inv-note{background:#fff8ed;border-left:3px solid var(--gold);padding:10px 12px;border-radius:0 8px 8px 0;margin-bottom:16px;font-size:.78rem;color:var(--ink2);}
+.inv-section-title{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin:16px 0 8px;}
+.inv-detail-row{display:flex;justify-content:space-between;font-size:.82rem;padding:5px 0;border-bottom:1px solid var(--border);}
+.inv-detail-row:last-child{border-bottom:none;}
+
+/* ── REPORTS PAGE ── */
+.report-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:10px;}
+.report-card h3{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:12px;color:var(--forest);}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.bar-lbl{font-size:.72rem;color:var(--ink2);width:70px;flex-shrink:0;}
+.bar-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;background:var(--forest);transition:width .6s ease;}
+.bar-val{font-size:.72rem;font-weight:600;color:var(--ink);width:50px;text-align:right;flex-shrink:0;}
+.month-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.month-tile{background:var(--surface2);border-radius:var(--radius-sm);padding:10px;text-align:center;}
+.month-tile .m-name{font-size:.65rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;}
+.month-tile .m-val{font-family:'Playfair Display',serif;font-size:1rem;color:var(--forest);margin-top:2px;}
+.month-tile .m-count{font-size:.65rem;color:var(--ink3);margin-top:1px;}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:48px 24px;color:var(--ink3);}
+.empty-icon{font-size:3rem;margin-bottom:12px;}
+.empty-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--ink2);margin-bottom:6px;}
+.empty-sub{font-size:.8rem;line-height:1.5;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:24px;font-size:.8rem;font-weight:500;opacity:0;pointer-events:none;transition:all .3s;z-index:9000;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── CONFIRM ── */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:700;display:none;align-items:center;justify-content:center;padding:24px;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:320px;text-align:center;}
+.confirm-box h3{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:8px;}
+.confirm-box p{font-size:.82rem;color:var(--ink2);margin-bottom:20px;line-height:1.5;}
+.confirm-btns{display:flex;gap:10px;}
+.confirm-cancel{flex:1;padding:12px;border:2px solid var(--border);border-radius:var(--radius-sm);background:none;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;color:var(--ink2);}
+.confirm-ok{flex:1;padding:12px;border:none;border-radius:var(--radius-sm);background:var(--rose);color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;}
+
+/* ── STATUS BADGE ── */
+.status{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.status.confirmed{background:#e8f5e2;color:var(--forest);}
+.status.pending{background:#fef3e2;color:#b06000;}
+.status.completed{background:#e2eef5;color:var(--sky);}
+.status.cancelled{background:#fde8e8;color:var(--rose);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+@media print {
+  #app,#invoice-view .inv-hdr-bar{display:none!important;}
+  #print-area{display:block!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">✈ Highfive</div>
+  <div class="splash-sub">Tourism · Team Edition</div>
+  <div class="splash-dot"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">✈ Highfive Tourism</div>
+      <div class="topbar-sub">Team Booking Manager</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="exportData()" title="Backup">💾</button>
+      <button class="icon-btn" onclick="triggerImport()" title="Restore">📂</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dashboard')" id="tab-dashboard">
+      <span class="t-icon">🏠</span>Home
+    </button>
+    <button class="tab" onclick="switchTab('bookings')" id="tab-bookings">
+      <span class="t-icon">📋</span>Bookings
+    </button>
+    <button class="tab" onclick="switchTab('customers')" id="tab-customers">
+      <span class="t-icon">👥</span>Clients
+    </button>
+    <button class="tab" onclick="switchTab('reports')" id="tab-reports">
+      <span class="t-icon">📊</span>Reports
+    </button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" id="s-total">0</div><div class="stat-lbl">Total Bookings</div></div>
+      <div class="stat-card gold"><div class="stat-val" id="s-revenue">₹0</div><div class="stat-lbl">Total Revenue</div></div>
+      <div class="stat-card rose"><div class="stat-val" id="s-bal">₹0</div><div class="stat-lbl">Balance Pending</div></div>
+      <div class="stat-card sky"><div class="stat-val" id="s-active">0</div><div class="stat-lbl">Active Trips</div></div>
+    </div>
+    <div class="sec-hdr">
+      <div class="sec-title">Recent Bookings</div>
+      <span class="chip" onclick="switchTab('bookings')">View All</span>
+    </div>
+    <div id="dash-recent"></div>
+  </div>
+
+  <!-- BOOKINGS -->
+  <div class="page" id="page-bookings">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="bk-search" placeholder="Search name, destination…" oninput="renderBookings()">
+    </div>
+    <div class="filter-row">
+      <div class="filter-chip active" data-filter="All" onclick="setFilter(this)">All</div>
+      <div class="filter-chip" data-filter="Pending" onclick="setFilter(this)">Pending</div>
+      <div class="filter-chip" data-filter="Confirmed" onclick="setFilter(this)">Confirmed</div>
+      <div class="filter-chip" data-filter="Completed" onclick="setFilter(this)">Completed</div>
+      <div class="filter-chip" data-filter="Cancelled" onclick="setFilter(this)">Cancelled</div>
+    </div>
+    <div id="bk-list"></div>
+    <div style="height:80px"></div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div class="page" id="page-customers">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="cu-search" placeholder="Search name, phone…" oninput="renderCustomers()">
+    </div>
+    <div id="cu-list"></div>
+    <div style="height:80px"></div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="page" id="page-reports">
+    <div id="reports-content"></div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab-btn" onclick="openBkModal()">＋</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Delete Booking?</h3>
+    <p>This cannot be undone. The booking and all its data will be removed.</p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-ok" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modal-bk">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title" id="modal-bk-title">New Booking</div>
+      <button class="modal-close" onclick="closeBkModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Client -->
+      <div class="form-section">
+        <div class="form-section-title">👤 Client Information</div>
+        <div class="fg"><label>Full Name *</label><input id="f-name" type="text" placeholder="Client name"></div>
+        <div class="fg-row">
+          <div class="fg"><label>Phone *</label><input id="f-phone" type="tel" placeholder="Mobile number"></div>
+          <div class="fg"><label>City</label><input id="f-city" type="text" placeholder="From city"></div>
+        </div>
+      </div>
+
+      <!-- Trip -->
+      <div class="form-section">
+        <div class="form-section-title">✈ Trip Details</div>
+        <div class="fg"><label>Destination *</label><input id="f-dest" type="text" placeholder="e.g. Ooty, Kodaikanal"></div>
+        <div class="fg-row">
+          <div class="fg"><label>Travel Date</label><input id="f-date" type="date"></div>
+          <div class="fg"><label>Return Date</label><input id="f-ret" type="date"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>No. of Days</label><input id="f-days" type="number" placeholder="Days" min="1"></div>
+          <div class="fg"><label>No. of Persons</label><input id="f-pax" type="number" placeholder="Persons" min="1" oninput="calcTotals()"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>Pick Up</label><input id="f-pickup" type="text" placeholder="Pick up point"></div>
+          <div class="fg"><label>Drop</label><input id="f-drop" type="text" placeholder="Drop point"></div>
+        </div>
+        <div class="fg">
+          <label>Status</label>
+          <select id="f-status">
+            <option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Hotels -->
+      <div class="form-section">
+        <div class="form-section-title">🏨 Hotels</div>
+        <div id="hotels-wrap"></div>
+        <button class="add-row-btn" onclick="addHotel()">+ Add Hotel</button>
+      </div>
+
+      <!-- Vehicles -->
+      <div class="form-section">
+        <div class="form-section-title">🚗 Vehicles</div>
+        <div id="vehicles-wrap"></div>
+        <button class="add-row-btn" onclick="addVehicle()">+ Add Vehicle</button>
+      </div>
+
+      <!-- Extras -->
+      <div class="form-section">
+        <div class="form-section-title">🎫 Extras / Entry Tickets</div>
+        <div id="extras-wrap"></div>
+        <button class="add-row-btn" onclick="addExtra()">+ Add Extra</button>
+      </div>
+
+      <!-- Pricing -->
+      <div class="form-section">
+        <div class="form-section-title">💰 Pricing</div>
+        <div class="fg-row">
+          <div class="fg"><label>Other Charges (₹)</label><input id="f-oth" type="number" placeholder="0" oninput="calcTotals()"></div>
+          <div class="fg"><label>Price Per Person (₹)</label><input id="f-ppp" type="number" placeholder="Auto / Manual" oninput="onPppIn()"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>Total Amount (₹)</label><input id="f-tot" type="number" placeholder="Auto" oninput="onTotIn()"></div>
+          <div class="fg"><label>Advance Paid (₹)</label><input id="f-adv" type="number" placeholder="0" oninput="calcBal()"></div>
+        </div>
+        <div class="fg"><label>Balance (₹)</label><input id="f-bal" type="number" placeholder="0" readonly style="background:var(--surface2);color:var(--rose);font-weight:700"></div>
+      </div>
+
+      <!-- Totals preview -->
+      <div class="totals-strip" id="totals-preview" style="display:none">
+        <div class="tot-row"><span class="lbl">Hotel Total</span><span class="val" id="tp-hotel">₹0</span></div>
+        <div class="tot-row"><span class="lbl">Vehicle Total</span><span class="val" id="tp-vehicle">₹0</span></div>
+        <div class="tot-row"><span class="lbl">Extras Total</span><span class="val" id="tp-extras">₹0</span></div>
+        <div class="tot-row"><span class="lbl">Other Charges</span><span class="val" id="tp-oth">₹0</span></div>
+        <hr class="tot-divider">
+        <div class="tot-row big"><span class="lbl">Grand Total</span><span class="val" id="tp-tot">₹0</span></div>
+        <div class="tot-row bal"><span class="lbl">Balance</span><span class="val" id="tp-bal">₹0</span></div>
+      </div>
+
+      <!-- Notes -->
+      <div class="form-section">
+        <div class="form-section-title">📝 Notes</div>
+        <div class="fg"><label>Special Remarks</label><textarea id="f-notes" placeholder="Any special requirements, notes…"></textarea></div>
+      </div>
+
+      <button class="save-btn" onclick="saveBooking()">Save Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div class="modal-overlay" id="modal-cu">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-title" id="modal-cu-title">New Client</div>
+      <button class="modal-close" onclick="closeCuModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="fg"><label>Full Name *</label><input id="cf-name" type="text" placeholder="Client full name"></div>
+        <div class="fg"><label>Phone *</label><input id="cf-phone" type="tel" placeholder="Mobile number"></div>
+        <div class="fg"><label>Email</label><input id="cf-email" type="email" placeholder="Email address"></div>
+        <div class="fg"><label>City</label><input id="cf-city" type="text" placeholder="City"></div>
+        <div class="fg"><label>Notes</label><textarea id="cf-notes" placeholder="Any notes about this client…"></textarea></div>
+      </div>
+      <button class="save-btn" onclick="saveCustomer()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE VIEW -->
+<div id="invoice-view">
+  <div class="inv-hdr-bar">
+    <button class="inv-back" onclick="closeInvoice()">←</button>
+    <div class="inv-hdr-title">Invoice</div>
+    <button class="inv-print-btn" onclick="printInvoice()">🖨 Print / Share</button>
+  </div>
+  <div class="inv-paper" id="inv-paper"></div>
+</div>
+
+<!-- HIDDEN IMPORT -->
+<input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+
+<script>
+// ══ STORAGE ══
+const KEY = 'highfive_v2';
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return migrateDB(JSON.parse(raw));
+  } catch(e) {}
+  return defaultDB();
+}
+
+function migrateDB(d) {
+  d.bookings = (d.bookings||[]).map(b => {
+    if (!b.hotels) { b.hotels = []; for(let i=1;i<=4;i++){if(b['h'+i+'n']||b['h'+i+'c'])b.hotels.push({n:b['h'+i+'n']||'',c:+b['h'+i+'c']||0,a:0,s:'Pending'});} }
+    if (!b.vehicles) { b.vehicles = []; for(let i=1;i<=4;i++){if(b['v'+i+'n']||b['v'+i+'c'])b.vehicles.push({n:b['v'+i+'n']||'',c:+b['v'+i+'c']||0,a:0,s:'Pending'});} }
+    if (!b.extras) b.extras = [];
+    return b;
+  });
+  if (!d.nid) d.nid = { b: Math.max(0,...(d.bookings||[]).map(x=>x.id||0))+1, c: Math.max(0,...(d.customers||[]).map(x=>x.id||0))+1 };
+  return d;
+}
+
+function defaultDB() {
+  return {
+    bookings: [],
+    customers: [],
+    nid: { b: 1, c: 1 }
+  };
+}
+
+let db = loadDB();
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+// ══ HELPERS ══
+function fmt(n) { return '₹' + (+(n||0)).toLocaleString('en-IN'); }
+function fmtDate(s) { if(!s) return '—'; const d=new Date(s); return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+function pad(n,l=3) { return String(n).padStart(l,'0'); }
+function invNo(id) { return 'HF-' + pad(id); }
+function statusClass(s) { return (s||'pending').toLowerCase(); }
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function $id(id) { return document.getElementById(id); }
+function getVal(id) { return ($id(id)||{}).value?.trim()||''; }
+function setVal(id, v) { if($id(id)) $id(id).value = v||''; }
+
+// ══ TABS ══
+let currentTab = 'dashboard';
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  $id('page-'+tab).classList.add('active');
+  $id('tab-'+tab).classList.add('active');
+  currentTab = tab;
+  $id('fab-btn').style.display = (tab==='reports') ? 'none' : 'flex';
+  $id('fab-btn').onclick = (tab==='customers') ? openCuModal : openBkModal;
+  if(tab==='dashboard') renderDashboard();
+  if(tab==='bookings') renderBookings();
+  if(tab==='customers') renderCustomers();
+  if(tab==='reports') renderReports();
+}
+
+// ══ DASHBOARD ══
+function renderDashboard() {
+  const bks = db.bookings;
+  const total = bks.length;
+  const revenue = bks.reduce((s,b)=>s+(+b.tot||0),0);
+  const bal = bks.reduce((s,b)=>s+(+b.bal||0),0);
+  const active = bks.filter(b=>b.status==='Confirmed'||b.status==='Pending').length;
+  setVal('s-total', total); $id('s-total').textContent = total;
+  $id('s-revenue').textContent = fmt(revenue);
+  $id('s-bal').textContent = fmt(bal);
+  $id('s-active').textContent = active;
+  const recent = [...bks].sort((a,b)=>b.id-a.id).slice(0,5);
+  $id('dash-recent').innerHTML = recent.length ? recent.map(bkCard).join('') : emptyState('📋','No bookings yet','Tap + to add your first booking');
+}
+
+// ══ BOOKINGS ══
+let bkFilter = 'All';
+function setFilter(el) {
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  bkFilter = el.dataset.filter;
+  renderBookings();
+}
+
+function renderBookings() {
+  const q = ($id('bk-search')||{}).value?.toLowerCase()||'';
+  let list = db.bookings.filter(b => {
+    const matchF = bkFilter==='All' || b.status===bkFilter;
+    const matchQ = !q || b.cuName?.toLowerCase().includes(q) || b.dest?.toLowerCase().includes(q) || b.cuPhone?.includes(q);
+    return matchF && matchQ;
+  }).sort((a,b)=>b.id-a.id);
+  $id('bk-list').innerHTML = list.length ? list.map(bkCard).join('') : emptyState('🔍','No bookings found','Try a different filter or search');
+}
+
+function bkCard(b) {
+  const bal = +(b.bal||0);
+  const balHtml = `<div class="bk-bal-badge ${bal===0?'paid':''}">${bal===0?'✓ Paid':fmt(bal)+' due'}</div>`;
+  return `<div class="bk-card">
+    <div class="bk-card-top">
+      <div>
+        <div class="bk-name">${b.cuName||'—'}</div>
+        <div class="bk-dest">✈ ${b.dest||'—'} ${b.date?'· '+fmtDate(b.date):''}</div>
+      </div>
+      ${balHtml}
+    </div>
+    <div class="bk-meta">
+      <span class="status ${statusClass(b.status)}">${b.status||'Pending'}</span>
+      ${b.pax?`<span class="bk-tag">👥 ${b.pax} pax</span>`:''}
+      ${b.days?`<span class="bk-tag">📅 ${b.days}D</span>`:''}
+      ${b.tot?`<span class="bk-tag green">💰 ${fmt(b.tot)}</span>`:''}
+      ${b.cuPhone?`<span class="bk-tag">📞 ${b.cuPhone}</span>`:''}
+    </div>
+    <div class="bk-actions">
+      <button class="bk-action" onclick="viewInvoice(${b.id})">🧾 Invoice</button>
+      <button class="bk-action" onclick="editBooking(${b.id})">✏️ Edit</button>
+      <button class="bk-action danger" onclick="confirmDelete(${b.id})">🗑</button>
+    </div>
+  </div>`;
+}
+
+function emptyState(icon, title, sub) {
+  return `<div class="empty-state"><div class="empty-icon">${icon}</div><div class="empty-title">${title}</div><div class="empty-sub">${sub}</div></div>`;
+}
+
+// ══ BOOKING MODAL ══
+let editId = null;
+
+function openBkModal() {
+  editId = null;
+  $id('modal-bk-title').textContent = 'New Booking';
+  ['f-name','f-phone','f-city','f-dest','f-date','f-ret','f-days','f-pax','f-pickup','f-drop','f-oth','f-ppp','f-tot','f-adv','f-bal','f-notes'].forEach(id=>setVal(id,''));
+  setVal('f-status','Pending');
+  $id('hotels-wrap').innerHTML='';
+  $id('vehicles-wrap').innerHTML='';
+  $id('extras-wrap').innerHTML='';
+  addHotel(); addVehicle();
+  $id('totals-preview').style.display='none';
+  $id('modal-bk').classList.add('open');
+}
+
+function editBooking(id) {
+  const b = db.bookings.find(x=>x.id===id);
+  if(!b) return;
+  editId = id;
+  $id('modal-bk-title').textContent = 'Edit Booking — '+invNo(id);
+  setVal('f-name', b.cuName); setVal('f-phone', b.cuPhone); setVal('f-city', b.cuCity||'');
+  setVal('f-dest', b.dest); setVal('f-date', b.date); setVal('f-ret', b.ret);
+  setVal('f-days', b.days); setVal('f-pax', b.pax); setVal('f-pickup', b.pickup); setVal('f-drop', b.drop);
+  setVal('f-status', b.status); setVal('f-oth', b.oth); setVal('f-ppp', b.ppp);
+  setVal('f-tot', b.tot); setVal('f-adv', b.adv); setVal('f-bal', b.bal);
+  setVal('f-notes', b.notes);
+  $id('hotels-wrap').innerHTML=''; $id('vehicles-wrap').innerHTML=''; $id('extras-wrap').innerHTML='';
+  (b.hotels||[]).forEach(h=>addHotel(h));
+  (b.vehicles||[]).forEach(v=>addVehicle(v));
+  (b.extras||[]).forEach(e=>addExtra(e));
+  if(!b.hotels?.length) addHotel();
+  if(!b.vehicles?.length) addVehicle();
+  calcTotals();
+  $id('modal-bk').classList.add('open');
+}
+
+function closeBkModal() { $id('modal-bk').classList.remove('open'); }
+
+// ── Dynamic rows ──
+function dynId() { return 'r' + Math.random().toString(36).slice(2,7); }
+
+function addHotel(data={}) {
+  const id = dynId();
+  const div = document.createElement('div');
+  div.className = 'dyn-row'; div.id = id;
+  div.innerHTML = `
+    <div class="fg" style="flex:2"><label>Hotel Name</label><input type="text" placeholder="Hotel name" value="${data.n||''}" oninput="calcTotals()"></div>
+    <div class="fg"><label>Cost (₹)</label><input type="number" placeholder="0" value="${data.c||''}" oninput="calcTotals()"></div>
+    <button class="dyn-del" onclick="document.getElementById('${id}').remove();calcTotals()">✕</button>`;
+  $id('hotels-wrap').appendChild(div);
+  calcTotals();
+}
+
+function addVehicle(data={}) {
+  const id = dynId();
+  const div = document.createElement('div');
+  div.className = 'dyn-row'; div.id = id;
+  div.innerHTML = `
+    <div class="fg" style="flex:2"><label>Vehicle</label><input type="text" placeholder="Vehicle type" value="${data.n||''}" oninput="calcTotals()"></div>
+    <div class="fg"><label>Cost (₹)</label><input type="number" placeholder="0" value="${data.c||''}" oninput="calcTotals()"></div>
+    <button class="dyn-del" onclick="document.getElementById('${id}').remove();calcTotals()">✕</button>`;
+  $id('vehicles-wrap').appendChild(div);
+  calcTotals();
+}
+
+function addExtra(data={}) {
+  const id = dynId();
+  const div = document.createElement('div');
+  div.className = 'dyn-row'; div.id = id;
+  div.innerHTML = `
+    <div class="fg" style="flex:2"><label>Item</label><input type="text" placeholder="Entry ticket, activity…" value="${data.n||''}" oninput="calcTotals()"></div>
+    <div class="fg"><label>Cost (₹)</label><input type="number" placeholder="0" value="${data.c||''}" oninput="calcTotals()"></div>
+    <button class="dyn-del" onclick="document.getElementById('${id}').remove();calcTotals()">✕</button>`;
+  $id('extras-wrap').appendChild(div);
+  calcTotals();
+}
+
+function getRows(wrapId) {
+  return [...$id(wrapId).querySelectorAll('.dyn-row')].map(row=>{
+    const ins = row.querySelectorAll('input');
+    return { n: ins[0]?.value?.trim()||'', c: +(ins[1]?.value||0) };
+  }).filter(r=>r.n||r.c);
+}
+
+function calcTotals() {
+  const hotels = getRows('hotels-wrap');
+  const vehicles = getRows('vehicles-wrap');
+  const extras = getRows('extras-wrap');
+  const oth = +(getVal('f-oth')||0);
+  const pax = +(getVal('f-pax')||0);
+  const hTot = hotels.reduce((s,r)=>s+r.c,0);
+  const vTot = vehicles.reduce((s,r)=>s+r.c,0);
+  const eTot = extras.reduce((s,r)=>s+r.c,0);
+  const grand = hTot + vTot + eTot + oth;
+  $id('tp-hotel').textContent = fmt(hTot);
+  $id('tp-vehicle').textContent = fmt(vTot);
+  $id('tp-extras').textContent = fmt(eTot);
+  $id('tp-oth').textContent = fmt(oth);
+  $id('tp-tot').textContent = fmt(grand);
+  if(grand>0) $id('totals-preview').style.display='block';
+  const curTot = +(getVal('f-tot')||0);
+  if(!curTot && grand>0) setVal('f-tot', grand);
+  if(grand>0) {
+    setVal('f-tot', grand);
+    if(pax>0) setVal('f-ppp', Math.round(grand/pax));
+  }
+  calcBal();
+}
+
+function onPppIn() {
+  const pax = +(getVal('f-pax')||0);
+  const ppp = +(getVal('f-ppp')||0);
+  if(pax && ppp) { setVal('f-tot', pax*ppp); calcBal(); }
+}
+
+function onTotIn() { calcBal(); }
+
+function calcBal() {
+  const tot = +(getVal('f-tot')||0);
+  const adv = +(getVal('f-adv')||0);
+  const bal = Math.max(0, tot-adv);
+  setVal('f-bal', bal);
+  $id('tp-bal').textContent = fmt(bal);
+}
+
+function saveBooking() {
+  const name = getVal('f-name'), phone = getVal('f-phone'), dest = getVal('f-dest');
+  if(!name || !phone || !dest) { toast('⚠ Name, phone & destination required'); return; }
+  const hotels = getRows('hotels-wrap');
+  const vehicles = getRows('vehicles-wrap');
+  const extras = getRows('extras-wrap');
+  const b = {
+    id: editId !== null ? editId : db.nid.b++,
+    cuName: name, cuPhone: phone, cuCity: getVal('f-city'),
+    dest, date: getVal('f-date'), ret: getVal('f-ret'),
+    days: +(getVal('f-days')||0), pax: +(getVal('f-pax')||0),
+    pickup: getVal('f-pickup'), drop: getVal('f-drop'),
+    status: getVal('f-status')||'Pending',
+    hotels, vehicles, extras,
+    oth: +(getVal('f-oth')||0), ppp: +(getVal('f-ppp')||0),
+    tot: +(getVal('f-tot')||0), adv: +(getVal('f-adv')||0), bal: +(getVal('f-bal')||0),
+    notes: getVal('f-notes'),
+    createdAt: editId !== null ? (db.bookings.find(x=>x.id===editId)||{}).createdAt : new Date().toISOString()
+  };
+  if(editId !== null) db.bookings = db.bookings.map(x=>x.id===editId?b:x);
+  else db.bookings.push(b);
+  // Upsert customer
+  const existing = db.customers.find(c=>c.phone===phone);
+  if(!existing) db.customers.push({id:db.nid.c++, name, phone, email:'', city:getVal('f-city'), notes:''});
+  save();
+  closeBkModal();
+  toast(editId!==null?'✅ Booking updated!':'✅ Booking saved!');
+  renderDashboard(); renderBookings();
+}
+
+// ══ DELETE ══
+let deleteId = null;
+function confirmDelete(id) { deleteId = id; $id('confirm-overlay').classList.add('open'); }
+function closeConfirm() { $id('confirm-overlay').classList.remove('open'); deleteId=null; }
+$id('confirm-ok-btn').onclick = function() {
+  if(deleteId!==null) { db.bookings=db.bookings.filter(b=>b.id!==deleteId); save(); toast('🗑 Booking deleted'); renderDashboard(); renderBookings(); }
+  closeConfirm();
+};
+
+// ══ CUSTOMERS ══
+let editCuId = null;
+function openCuModal() {
+  editCuId = null;
+  $id('modal-cu-title').textContent = 'New Client';
+  ['cf-name','cf-phone','cf-email','cf-city','cf-notes'].forEach(id=>setVal(id,''));
+  $id('modal-cu').classList.add('open');
+}
+function editCustomer(id) {
+  const c = db.customers.find(x=>x.id===id); if(!c) return;
+  editCuId = id;
+  $id('modal-cu-title').textContent = 'Edit Client';
+  setVal('cf-name',c.name); setVal('cf-phone',c.phone); setVal('cf-email',c.email); setVal('cf-city',c.city); setVal('cf-notes',c.notes);
+  $id('modal-cu').classList.add('open');
+}
+function closeCuModal() { $id('modal-cu').classList.remove('open'); }
+function saveCustomer() {
+  const name=getVal('cf-name'), phone=getVal('cf-phone');
+  if(!name||!phone){toast('⚠ Name and phone required');return;}
+  const c = {id:editCuId!==null?editCuId:db.nid.c++, name, phone, email:getVal('cf-email'), city:getVal('cf-city'), notes:getVal('cf-notes')};
+  if(editCuId!==null) db.customers=db.customers.map(x=>x.id===editCuId?c:x);
+  else db.customers.push(c);
+  save(); closeCuModal(); toast('✅ Client saved!'); renderCustomers();
+}
+function renderCustomers() {
+  const q=($id('cu-search')||{}).value?.toLowerCase()||'';
+  const list=db.customers.filter(c=>!q||c.name?.toLowerCase().includes(q)||c.phone?.includes(q)).sort((a,b)=>b.id-a.id);
+  $id('cu-list').innerHTML = list.length ? list.map(c=>{
+    const bks=db.bookings.filter(b=>b.cuPhone===c.phone).length;
+    const initials=(c.name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    return `<div class="cu-card">
+      <div class="cu-avatar">${initials}</div>
+      <div style="flex:1;min-width:0">
+        <div class="cu-name">${c.name}</div>
+        <div class="cu-phone">📞 ${c.phone}${c.city?' · '+c.city:''}</div>
+        <div class="cu-bks">${bks} booking${bks!==1?'s':''}</div>
+      </div>
+      <div class="cu-card-actions">
+        <button class="bk-action" style="padding:6px 10px;font-size:.72rem;border:1px solid var(--border);border-radius:8px" onclick="editCustomer(${c.id})">✏️</button>
+        <button class="bk-action" style="padding:6px 10px;font-size:.72rem;border:1px solid var(--border);border-radius:8px" onclick="newBkForCu('${c.name}','${c.phone}','${c.city||''}')">+ Book</button>
+      </div>
+    </div>`;
+  }).join('') : emptyState('👥','No clients yet','Add your first client with the + button');
+}
+
+function newBkForCu(name, phone, city) {
+  openBkModal();
+  setVal('f-name', name); setVal('f-phone', phone); setVal('f-city', city);
+  switchTab('bookings');
+  $id('modal-bk').classList.add('open');
+}
+
+// ══ REPORTS ══
+function renderReports() {
+  const bks = db.bookings;
+  const months = {};
+  bks.forEach(b=>{
+    if(!b.date) return;
+    const key = b.date.slice(0,7);
+    if(!months[key]) months[key]={label:new Date(b.date+'T00:00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'}), count:0, rev:0};
+    months[key].count++;
+    months[key].rev += +b.tot||0;
+  });
+  const monthKeys = Object.keys(months).sort().reverse().slice(0,8);
+  const dests = {};
+  bks.forEach(b=>{ if(b.dest){dests[b.dest]=(dests[b.dest]||0)+1;} });
+  const topDests = Object.entries(dests).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxD = topDests[0]?.[1]||1;
+  const totalRev = bks.reduce((s,b)=>s+(+b.tot||0),0);
+  const totalAdv = bks.reduce((s,b)=>s+(+b.adv||0),0);
+  const totalBal = bks.reduce((s,b)=>s+(+b.bal||0),0);
+  const byStatus = {Confirmed:0,Pending:0,Completed:0,Cancelled:0};
+  bks.forEach(b=>{ if(byStatus[b.status]!==undefined) byStatus[b.status]++; });
+  $id('reports-content').innerHTML = `
+    <div class="report-card">
+      <h3>📊 Financial Summary</h3>
+      <div class="month-grid">
+        <div class="month-tile"><div class="m-name">Total Revenue</div><div class="m-val">${fmt(totalRev)}</div><div class="m-count">${bks.length} bookings</div></div>
+        <div class="month-tile"><div class="m-name">Advance Received</div><div class="m-val">${fmt(totalAdv)}</div><div class="m-count">${Math.round(totalRev?totalAdv/totalRev*100:0)}% collected</div></div>
+        <div class="month-tile"><div class="m-name">Balance Pending</div><div class="m-val" style="color:var(--rose)">${fmt(totalBal)}</div><div class="m-count">Outstanding</div></div>
+        <div class="month-tile"><div class="m-name">Avg Booking</div><div class="m-val">${fmt(bks.length?Math.round(totalRev/bks.length):0)}</div><div class="m-count">Per booking</div></div>
+      </div>
+    </div>
+    <div class="report-card">
+      <h3>📅 Status Overview</h3>
+      ${Object.entries(byStatus).map(([s,n])=>`
+        <div class="bar-row">
+          <div class="bar-lbl">${s}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${bks.length?Math.round(n/bks.length*100):0}%;background:${s==='Confirmed'?'var(--forest)':s==='Pending'?'var(--gold)':s==='Completed'?'var(--sky)':'var(--rose)'}"></div></div>
+          <div class="bar-val">${n}</div>
+        </div>`).join('')}
+    </div>
+    ${topDests.length?`<div class="report-card">
+      <h3>🗺 Top Destinations</h3>
+      ${topDests.map(([d,n])=>`
+        <div class="bar-row">
+          <div class="bar-lbl" style="width:90px">${d}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/maxD*100)}%"></div></div>
+          <div class="bar-val">${n} trips</div>
+        </div>`).join('')}
+    </div>`:''}
+    ${monthKeys.length?`<div class="report-card">
+      <h3>📆 Monthly Revenue</h3>
+      <div class="month-grid">
+        ${monthKeys.map(k=>`<div class="month-tile"><div class="m-name">${months[k].label}</div><div class="m-val">${fmt(months[k].rev)}</div><div class="m-count">${months[k].count} trips</div></div>`).join('')}
+      </div>
+    </div>`:''}
+  `;
+}
+
+// ══ INVOICE ══
+let invoiceBkId = null;
+function viewInvoice(id) {
+  invoiceBkId = id;
+  const b = db.bookings.find(x=>x.id===id);
+  if(!b) return;
+  const cu = db.customers.find(c=>c.phone===b.cuPhone)||{name:b.cuName,phone:b.cuPhone,email:'',city:b.cuCity||''};
+  const bal = +(b.bal||0);
+  const hotels = (b.hotels||[]).filter(h=>h.n);
+  const vehicles = (b.vehicles||[]).filter(v=>v.n);
+  const extras = (b.extras||[]).filter(e=>e.n);
+  $id('inv-paper').innerHTML = `
+    <div class="inv-brand">
+      <div class="inv-brand-name">✈ Highfive Tourism</div>
+      <div class="inv-brand-tag">Your Trusted Travel Partner</div>
+      <div class="inv-no-badge">${invNo(b.id)}</div>
+    </div>
+    <div class="inv-parties">
+      <div class="inv-party">
+        <h4>Bill To</h4>
+        <p>${cu.name}</p>
+        <div class="sub">📞 ${cu.phone}</div>
+        ${cu.email?`<div class="sub">✉ ${cu.email}</div>`:''}
+        ${cu.city?`<div class="sub">📍 ${cu.city}</div>`:''}
+      </div>
+      <div class="inv-party">
+        <h4>Trip Details</h4>
+        <p>${b.dest}</p>
+        <div class="sub">${fmtDate(b.date)}${b.ret?' → '+fmtDate(b.ret):''}</div>
+        ${b.pax?`<div class="sub">👥 ${b.pax} persons · ${b.days||'—'} days</div>`:''}
+        ${b.pickup?`<div class="sub">🚩 ${b.pickup}${b.drop?' → '+b.drop:''}</div>`:''}
+      </div>
+    </div>
+    ${b.notes?`<div class="inv-note">📝 ${b.notes}</div>`:''}
+    ${hotels.length?`<div class="inv-section-title">🏨 Hotels</div>${hotels.map(h=>`<div class="inv-detail-row"><span>${h.n}</span><span>${fmt(h.c)}</span></div>`).join('')}`:''}
+    ${vehicles.length?`<div class="inv-section-title">🚗 Vehicles</div>${vehicles.map(v=>`<div class="inv-detail-row"><span>${v.n}</span><span>${fmt(v.c)}</span></div>`).join('')}`:''}
+    ${extras.length?`<div class="inv-section-title">🎫 Extras</div>${extras.map(e=>`<div class="inv-detail-row"><span>${e.n}</span><span>${fmt(e.c)}</span></div>`).join('')}`:''}
+    <div style="margin-top:16px" class="inv-totals-box">
+      ${b.pax&&b.ppp?`<div class="inv-tot-row"><span class="inv-lbl">👥 ${b.pax} × ${fmt(b.ppp)}/person</span><span class="inv-val">${fmt(b.tot)}</span></div>`:''}
+      <div class="inv-tot-row inv-big"><span class="inv-lbl">Total Charged</span><span class="inv-val">${fmt(b.tot)}</span></div>
+      <div class="inv-tot-row"><span class="inv-lbl">Advance Paid</span><span class="inv-val inv-paid-val">${fmt(b.adv)}</span></div>
+      <div class="inv-tot-row"><span class="inv-lbl">Balance Due</span><span class="inv-val ${bal>0?'inv-bal-val':'inv-paid-val'}">${bal>0?fmt(bal):'✓ Fully Paid'}</span></div>
+    </div>
+    <div class="inv-footer">
+      Invoice Date: ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})}<br>
+      Thank you for choosing Highfive Tourism! ✈
+    </div>`;
+  $id('invoice-view').style.display = 'block';
+}
+function closeInvoice() { $id('invoice-view').style.display='none'; }
+function printInvoice() {
+  const content = $id('inv-paper').innerHTML;
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice - Highfive Tourism</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:#f7f5f0;color:#1a1a14;padding:20px;}
+    .inv-paper{background:#fff;border-radius:16px;padding:28px;max-width:480px;margin:0 auto;}
+    .inv-brand{text-align:center;margin-bottom:20px;padding-bottom:20px;border-bottom:2px solid #e0dcd4;}
+    .inv-brand-name{font-family:'Playfair Display',serif;font-size:1.8rem;color:#2d5a27;}
+    .inv-brand-tag{font-size:.72rem;color:#9a9a8a;letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+    .inv-no-badge{display:inline-block;background:#2d5a27;color:#fff;padding:4px 14px;border-radius:20px;font-size:.72rem;font-weight:700;margin-top:10px;}
+    .inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+    .inv-party h4{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9a9a8a;margin-bottom:6px;}
+    .inv-party p{font-size:.9rem;font-weight:600;margin-bottom:2px;}
+    .inv-party .sub{font-size:.75rem;color:#5a5a4a;}
+    .inv-note{background:#fff8ed;border-left:3px solid #c8963e;padding:10px 12px;border-radius:0 8px 8px 0;margin-bottom:16px;font-size:.78rem;color:#5a5a4a;}
+    .inv-section-title{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9a9a8a;margin:16px 0 8px;}
+    .inv-detail-row{display:flex;justify-content:space-between;font-size:.82rem;padding:5px 0;border-bottom:1px solid #e0dcd4;}
+    .inv-detail-row:last-child{border-bottom:none;}
+    .inv-totals-box{background:#f0ede6;border-radius:10px;padding:16px;margin-top:16px;}
+    .inv-tot-row{display:flex;justify-content:space-between;padding:4px 0;font-size:.85rem;}
+    .inv-tot-row.inv-big{border-top:2px solid #e0dcd4;margin-top:6px;padding-top:10px;}
+    .inv-tot-row.inv-big .inv-lbl{font-weight:700;font-size:.9rem;}
+    .inv-tot-row.inv-big .inv-val{font-family:'Playfair Display',serif;font-size:1.2rem;color:#2d5a27;}
+    .inv-lbl{color:#5a5a4a;}.inv-val{font-weight:600;}
+    .inv-bal-val{color:#c0444a!important;}.inv-paid-val{color:#2d5a27!important;}
+    .inv-footer{text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid #e0dcd4;font-size:.72rem;color:#9a9a8a;}
+  </style></head><body><div class="inv-paper">${content}</div></body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(), 600);
+}
+
+// ══ BACKUP / RESTORE ══
+function exportData() {
+  const json = JSON.stringify(db, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'highfive-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  toast('💾 Backup saved!');
+}
+function triggerImport() { $id('import-file').click(); }
+function importData(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if(!d.bookings) throw new Error('Invalid backup');
+      db = migrateDB(d); save();
+      toast('📂 Data restored! ' + db.bookings.length + ' bookings loaded');
+      renderDashboard();
+    } catch(err) { toast('❌ Invalid backup file'); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ══ PWA ══
+const manifest = {
+  name: "Highfive Tourism",
+  short_name: "Highfive",
+  description: "Travel Booking Manager for Teams",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#1a2e1a",
+  theme_color: "#1a2e1a",
+  orientation: "portrait-primary",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%232d5a27'/><text y='145' x='18' font-size='140'>✈</text></svg>", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%232d5a27'/><text y='390' x='48' font-size='380'>✈</text></svg>", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const mBlob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+$id('pwa-manifest').href = URL.createObjectURL(mBlob);
+
+if('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE='highfive-v2';
+    self.addEventListener('install',e=>{self.skipWaiting();});
+    self.addEventListener('activate',e=>{self.clients.claim();});
+    self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>new Response('Offline')));});
+  `;
+  const swBlob = new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+}
+
+// ══ INIT ══
+setTimeout(()=>{
+  $id('splash').classList.add('hide');
+  renderDashboard();
+}, 1200);
+</script>
+</body>
+</html>
